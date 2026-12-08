@@ -25,17 +25,18 @@ export function HeroSection() {
         opacity: 0,
         scale: 0.985,
         duration: 0.5,
-      })
-        .from(
-          ".gsap-hero-title",
-          {
-            y: 44,
-            opacity: 0,
-            duration: 0.7,
-          },
-          "-=0.25",
-        )
-        .from(
+      }).from(
+        ".gsap-hero-title",
+        {
+          y: 44,
+          opacity: 0,
+          duration: 0.7,
+        },
+        "-=0.25",
+      );
+
+      if (root.querySelector(".gsap-hero-image")) {
+        tl.from(
           ".gsap-hero-image",
           {
             scale: 0.92,
@@ -43,8 +44,10 @@ export function HeroSection() {
             duration: 0.75,
           },
           "-=0.45",
-        )
-        .from(
+        );
+      }
+
+      tl.from(
           ".gsap-hero-brand",
           {
             y: -10,
@@ -111,9 +114,9 @@ export function HeroSection() {
       id="hero-section"
       ref={containerRef}
       aria-label="Hero"
-      className="relative flex min-h-screen w-full items-stretch overflow-x-hidden p-3 sm:p-4 lg:p-5"
+      className="relative flex min-h-screen w-full items-stretch overflow-x-hidden p-2 sm:p-4 lg:p-5"
     >
-      <div className="gsap-hero-container bg-hero-surface border-hero-primary shadow-hero-soft relative mx-auto flex w-full max-w-360 flex-col overflow-hidden rounded-[24px] border p-2.5 sm:p-3.5 lg:flex-row lg:p-4">
+      <div className="gsap-hero-container bg-hero-surface border-hero-primary shadow-hero-soft relative mx-auto flex w-full max-w-360 flex-col gap-3 overflow-hidden rounded-[20px] border p-2.5 sm:gap-4 sm:rounded-[24px] sm:p-3.5 lg:flex-row lg:gap-4 lg:p-4">
         <div
           aria-hidden="true"
           className="bg-hero-pattern pointer-events-none absolute inset-0 opacity-60"

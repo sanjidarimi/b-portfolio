@@ -1,5 +1,5 @@
 // src/pages/Home.tsx
-import About from "../components/About";
+import { AboutSection } from "../components/about-section/AboutSection";
 import { ContactSection } from "../components/ContactSection";
 import { HeroSection } from "../components/hero-section";
 import { ProjectSection } from "../components/ProjectSection";
@@ -11,14 +11,14 @@ export default function HomePage() {
     <>
       <HeroSection />
       <div id="about">
-        <About />
+        <AboutSection />
       </div>
       <div id="services">
         <Services />
       </div>
       <Skills />
-      
-      <div id="projects"> 
+
+      <div id="projects">
         <ProjectSection />
       </div>
       <div id="contact">

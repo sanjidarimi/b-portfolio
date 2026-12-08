@@ -1,10 +1,13 @@
 import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Mail, Menu, X } from "lucide-react";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PiLinkedinLogoBold } from "react-icons/pi";
 import { SiRefinedgithub } from "react-icons/si";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { ModeToggle } from "./mode-toggle";
+
+gsap.registerPlugin(ScrollTrigger);
 
 export type PillNavItem = {
   label: string;
@@ -38,6 +41,8 @@ const Navbar: React.FC<PillNavProps> = ({
   mailTo = "mailto:your-email@example.com",
 }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+  const navbarWrapperRef = useRef<HTMLDivElement | null>(null);
   const circleRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const tlRefs = useRef<Array<gsap.core.Timeline | null>>([]);
   const activeTweenRefs = useRef<Array<gsap.core.Tween | null>>([]);
@@ -46,6 +51,65 @@ const Navbar: React.FC<PillNavProps> = ({
   const mobileMenuRef = useRef<HTMLDivElement | null>(null);
   const navItemsRef = useRef<HTMLDivElement | null>(null);
   const logoRef = useRef<HTMLAnchorElement | HTMLElement | null>(null);
+
+  useLayoutEffect(() => {
+    const navEl = navbarWrapperRef.current;
+    if (!navEl) return;
+
+    const heroEl = document.getElementById("hero-section");
+    if (!heroEl) {
+      gsap.set(navEl, { yPercent: 0, autoAlpha: 1, pointerEvents: "auto" });
+      return;
+    }
+
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    const ctx = gsap.context(() => {
+      const showNavbar = () => {
+        gsap.to(navEl, {
+          yPercent: 0,
+          autoAlpha: 1,
+          pointerEvents: "auto",
+          duration: prefersReducedMotion ? 0 : 0.4,
+          ease: "power3.out",
+          overwrite: "auto",
+        });
+      };
+
+      const hideNavbar = () => {
+        setIsMobileMenuOpen(false);
+        gsap.to(navEl, {
+          yPercent: -120,
+          autoAlpha: 0,
+          pointerEvents: "none",
+          duration: prefersReducedMotion ? 0 : 0.3,
+          ease: "power3.in",
+          overwrite: "auto",
+        });
+      };
+
+      const isAlreadyPastHero = heroEl.getBoundingClientRect().bottom <= 0;
+      gsap.set(navEl, {
+        yPercent: isAlreadyPastHero ? 0 : -120,
+        autoAlpha: isAlreadyPastHero ? 1 : 0,
+        pointerEvents: isAlreadyPastHero ? "auto" : "none",
+      });
+
+      ScrollTrigger.create({
+        trigger: heroEl,
+        start: "bottom top",
+        invalidateOnRefresh: true,
+        onEnter: showNavbar,
+        onLeaveBack: hideNavbar,
+      });
+    }, navbarWrapperRef);
+
+    return () => {
+      ctx.revert();
+    };
+  }, [pathname]);
 
   useEffect(() => {
     const layout = () => {
@@ -226,6 +290,7 @@ const Navbar: React.FC<PillNavProps> = ({
 
   return (
     <div
+      ref={navbarWrapperRef}
       className="fixed top-4 left-0 w-full z-50 px-4 md:px-8"
       style={cssVars}
     >

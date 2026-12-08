@@ -4,14 +4,12 @@
 @import "@fontsource-variable/oxanium";
 @custom-variant dark (&:is(.dark *));
 
-
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: "Oxanium Variable", sans-serif;
 
- 
   --color-primary: #2eb1d3;
-  --neon-blue: 192 64% 50%; 
+  --neon-blue: 192 64% 50%;
   --neon-blue-glow: 192 100% 65%;
   --neon-purple: 287 52% 36%;
   --neon-green: 146 51% 36%;
@@ -90,7 +88,6 @@
   --input: #e2e8f0;
   --ring: hsl(var(--neon-blue));
 
-  
   --glass-bg: 0 0% 100% / 0.7;
   --glass-border: 0 0% 0% / 0.1;
   --glass-blur: 20px;
@@ -229,6 +226,53 @@
   .animate-float-delayed {
     animation: float-animation 6s ease-in-out infinite;
     animation-delay: 2s;
+  }
+
+  /* Hero Section Primary Cyan-Blue Utilities */
+  .bg-hero-surface {
+    background:
+      radial-gradient(
+        110% 85% at 14% 12%,
+        color-mix(in oklab, hsl(var(--neon-blue-glow)) 36%, transparent) 0%,
+        transparent 58%
+      ),
+      radial-gradient(
+        85% 75% at 75% 88%,
+        color-mix(in oklab, var(--color-primary) 38%, transparent) 0%,
+        transparent 62%
+      ),
+      linear-gradient(
+        135deg,
+        color-mix(in oklab, var(--color-primary) 88%, black) 0%,
+        color-mix(in oklab, var(--color-primary) 72%, black) 52%,
+        color-mix(in oklab, var(--color-primary) 50%, black) 100%
+      );
+  }
+
+  .bg-hero-pattern {
+    background-image: radial-gradient(
+      color-mix(in oklab, hsl(var(--neon-blue-glow)) 22%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: 24px 24px;
+  }
+
+  .border-hero-primary {
+    border-color: color-mix(in oklab, var(--color-primary) 48%, var(--border));
+  }
+
+  .text-hero-accent {
+    color: color-mix(in oklab, var(--color-primary) 80%, var(--foreground));
+  }
+
+  .bg-hero-accent {
+    background-color: var(--color-primary);
+  }
+
+  .shadow-hero-soft {
+    box-shadow:
+      0 24px 60px -15px color-mix(in oklab, var(--color-primary) 26%, transparent),
+      0 12px 28px -12px rgb(0 0 0 / 0.25);
   }
 }
 

@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-
+import { HeroIconSection } from "./hero-icon-section";
+import profilePic from "/hero_image.jpg";
 export function HeroLeftContent() {
   return (
     <div className="relative flex w-full flex-col justify-between overflow-hidden px-3.5 pt-4 pb-5 sm:px-7 sm:pt-7 sm:pb-7 lg:w-[68%] lg:px-9 lg:pt-8 lg:pb-9 xl:w-[72%] xl:px-10 xl:pb-10">
@@ -8,13 +9,13 @@ export function HeroLeftContent() {
       <header className="gsap-hero-brand relative flex items-center gap-2.5 sm:gap-3">
         <div className="h-8 w-8 shrink-0 overflow-hidden rounded-full border border-white/40 bg-white/15 shadow-sm sm:h-9 sm:w-9">
           <img
-            src="/hero_image.png"
+            src={profilePic}
             alt="SHARAFAT avatar"
             className="h-full w-full object-cover object-top"
           />
         </div>
         <span className="text-sm font-semibold tracking-wide text-white sm:text-base lg:text-lg">
-          B.SHARAFAT
+          SHARAFAT
         </span>
       </header>
 
@@ -63,6 +64,9 @@ export function HeroLeftContent() {
               </motion.span>
             </p>
           </div>
+
+          {/* Tech Stack Marquee */}
+          <HeroIconSection />
         </div>
       </div>
 

@@ -4,7 +4,7 @@ import { ContactSection } from "../components/ContactSection";
 import { HeroSection } from "../components/hero-section";
 import { ProjectSection } from "../components/ProjectSection";
 import { ServiceSection } from "../components/service-section";
-import Skills from "../components/Skills";
+import { SkillsSection } from "../components/skills-section";
 
 export default function HomePage() {
   return (
@@ -16,7 +16,7 @@ export default function HomePage() {
       <div id="services">
         <ServiceSection />
       </div>
-      <Skills />
+      <SkillsSection />
 
       <div id="projects">
         <ProjectSection />

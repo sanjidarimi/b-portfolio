@@ -1,8 +1,8 @@
-inspect this file :
+i want to make service section :
+added all backend services.
+design left side large service title right service details.
+when i click another service card the right side content change.
+smooth animated.
+component folder :
 
-- src/components/hero-section/HeroLeftContent.tsx
-  i want to show tech stack icon under the Monumental Role Title section. use iconyfy.
-  icon : node.js, swagger, next.js, express.js, aws, vercel, github, git, firebase other backend tech stack icon.
-  the design was swiper type. automatically marquee left to right.
-  use this file for design :
-  - `src/components/hero-section/hero-icon-section.tsx`
+- `src/components/service-section`

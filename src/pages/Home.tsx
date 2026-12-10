@@ -3,7 +3,7 @@ import { AboutSection } from "../components/about-section/AboutSection";
 import { ContactSection } from "../components/ContactSection";
 import { HeroSection } from "../components/hero-section";
 import { ProjectSection } from "../components/ProjectSection";
-import Services from "../components/Service";
+import { ServiceSection } from "../components/service-section";
 import Skills from "../components/Skills";
 
 export default function HomePage() {
@@ -14,7 +14,7 @@ export default function HomePage() {
         <AboutSection />
       </div>
       <div id="services">
-        <Services />
+        <ServiceSection />
       </div>
       <Skills />
 

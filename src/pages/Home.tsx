@@ -2,7 +2,7 @@
 import { AboutSection } from "../components/about-section/AboutSection";
 import { ContactSection } from "../components/ContactSection";
 import { HeroSection } from "../components/hero-section";
-import { ProjectSection } from "../components/ProjectSection";
+import { ProjectSection } from "../components/project-section";
 import { ServiceSection } from "../components/service-section";
 import { SkillsSection } from "../components/skills-section";
 

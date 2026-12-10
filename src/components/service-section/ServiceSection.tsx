@@ -78,7 +78,7 @@ export function ServiceSection() {
     <section
       ref={sectionRef}
       aria-labelledby="services-heading"
-      className="w-full bg-background px-4 py-16 sm:px-8 sm:py-20 lg:px-16 lg:py-24"
+      className="w-full bg-background container mx-auto"
     >
       <div className="mx-auto max-w-360">
         {/* Editorial Section Header */}

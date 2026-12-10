@@ -99,13 +99,13 @@ export function SkillsSection() {
       <div className="mx-auto max-w-360">
         {/* Section Header */}
         <div className="gsap-skills-header mb-12 flex flex-col justify-between gap-4 border-b border-border/70 pb-8 lg:flex-row lg:items-end">
-          <div className="max-w-2xl space-y-2">
+          <div className="max-w-5xl space-y-2">
             <p className="font-mono text-xs font-medium uppercase tracking-[0.22em] text-primary">
               My_Skills
             </p>
             <h2
               id="skills-heading"
-              className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
+              className="text-3xl font-semibold tracking-tight text-foreground sm:text-6xl"
             >
               Technical stack, agentic workflows, and engineering mindset.
             </h2>

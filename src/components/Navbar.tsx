@@ -1,7 +1,8 @@
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Mail, Menu, X } from "lucide-react";
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import { PiLinkedinLogoBold } from "react-icons/pi";
 import { SiRefinedgithub } from "react-icons/si";
 import { Link, useLocation } from "react-router";
@@ -28,29 +29,30 @@ export interface PillNavProps {
   initialLoadAnimation?: boolean;
 }
 
+const isExternalLink = (href: string) =>
+  href.startsWith("http://") ||
+  href.startsWith("https://") ||
+  href.startsWith("//") ||
+  href.startsWith("mailto:") ||
+  href.startsWith("tel:") ||
+  href.startsWith("#");
+
+const isRouterLink = (href?: string) => Boolean(href && !isExternalLink(href));
+
 const Navbar: React.FC<PillNavProps> = ({
   logo,
   logoAlt = "Logo",
   items,
   activeHref,
   className = "",
-  ease = "power3.easeOut",
-  initialLoadAnimation = true,
   githubUrl = "https://github.com",
   linkedinUrl = "https://linkedin.com",
   mailTo = "mailto:your-email@example.com",
 }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const navbarWrapperRef = useRef<HTMLDivElement | null>(null);
-  const circleRefs = useRef<Array<HTMLSpanElement | null>>([]);
-  const tlRefs = useRef<Array<gsap.core.Timeline | null>>([]);
-  const activeTweenRefs = useRef<Array<gsap.core.Tween | null>>([]);
-  const logoImgRef = useRef<HTMLImageElement | null>(null);
-  const logoTweenRef = useRef<gsap.core.Tween | null>(null);
-  const mobileMenuRef = useRef<HTMLDivElement | null>(null);
-  const navItemsRef = useRef<HTMLDivElement | null>(null);
-  const logoRef = useRef<HTMLAnchorElement | HTMLElement | null>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   useLayoutEffect(() => {
     const navEl = navbarWrapperRef.current;
@@ -62,7 +64,7 @@ const Navbar: React.FC<PillNavProps> = ({
       return;
     }
 
-    const prefersReducedMotion = window.matchMedia(
+    const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
@@ -72,7 +74,7 @@ const Navbar: React.FC<PillNavProps> = ({
           yPercent: 0,
           autoAlpha: 1,
           pointerEvents: "auto",
-          duration: prefersReducedMotion ? 0 : 0.4,
+          duration: reducedMotion ? 0 : 0.4,
           ease: "power3.out",
           overwrite: "auto",
         });
@@ -84,7 +86,7 @@ const Navbar: React.FC<PillNavProps> = ({
           yPercent: -120,
           autoAlpha: 0,
           pointerEvents: "none",
-          duration: prefersReducedMotion ? 0 : 0.3,
+          duration: reducedMotion ? 0 : 0.3,
           ease: "power3.in",
           overwrite: "auto",
         });
@@ -111,433 +113,250 @@ const Navbar: React.FC<PillNavProps> = ({
     };
   }, [pathname]);
 
-  useEffect(() => {
-    const layout = () => {
-      circleRefs.current.forEach((circle) => {
-        if (!circle?.parentElement) return;
+  const currentLocation = `${pathname}${hash}`;
 
-        const pill = circle.parentElement as HTMLElement;
-        const rect = pill.getBoundingClientRect();
-        const { width: w, height: h } = rect;
-        const R = ((w * w) / 4 + h * h) / (2 * h);
-        const D = Math.ceil(2 * R) + 2;
-        const delta =
-          Math.ceil(R - Math.sqrt(Math.max(0, R * R - (w * w) / 4))) + 1;
-        const originY = D - delta;
-
-        circle.style.width = `${D}px`;
-        circle.style.height = `${D}px`;
-        circle.style.bottom = `-${delta}px`;
-
-        gsap.set(circle, {
-          xPercent: -50,
-          scale: 0,
-          transformOrigin: `50% ${originY}px`,
-        });
-
-        const label = pill.querySelector<HTMLElement>(".pill-label");
-        const white = pill.querySelector<HTMLElement>(".pill-label-hover");
-
-        if (label) gsap.set(label, { y: 0 });
-        if (white) gsap.set(white, { y: h + 12, opacity: 0 });
-
-        const index = circleRefs.current.indexOf(circle);
-        if (index === -1) return;
-
-        tlRefs.current[index]?.kill();
-        const tl = gsap.timeline({ paused: true });
-
-        tl.to(
-          circle,
-          { scale: 1.2, xPercent: -50, duration: 0.4, ease, overwrite: "auto" },
-          0,
-        );
-
-        if (label) {
-          tl.to(
-            label,
-            { y: -(h + 8), duration: 0.4, ease, overwrite: "auto" },
-            0,
-          );
-        }
-
-        if (white) {
-          gsap.set(white, { y: Math.ceil(h + 10), opacity: 0 });
-          tl.to(
-            white,
-            { y: 0, opacity: 1, duration: 0.4, ease, overwrite: "auto" },
-            0,
-          );
-        }
-
-        tlRefs.current[index] = tl;
-      });
-    };
-
-    layout();
-
-    const onResize = () => layout();
-    window.addEventListener("resize", onResize);
-
-    if (document.fonts) {
-      document.fonts.ready.then(layout).catch(() => {});
-    }
-
-    const menu = mobileMenuRef.current;
-    if (menu) {
-      gsap.set(menu, { visibility: "hidden", opacity: 0, y: -20 });
-    }
-
-    if (initialLoadAnimation) {
-      const logoEl = logoRef.current;
-      const navItems = navItemsRef.current;
-
-      if (logoEl) {
-        gsap.fromTo(
-          logoEl,
-          { opacity: 0, x: -20 },
-          { opacity: 1, x: 0, duration: 0.6, ease },
-        );
-      }
-
-      if (navItems) {
-        gsap.set(navItems, { width: 0, overflow: "hidden" });
-        gsap.to(navItems, { width: "auto", duration: 0.6, ease });
-      }
-    }
-
-    return () => window.removeEventListener("resize", onResize);
-  }, [items, ease, initialLoadAnimation]);
-
-  const handleEnter = (i: number) => {
-    const tl = tlRefs.current[i];
-    if (!tl) return;
-    activeTweenRefs.current[i]?.kill();
-    activeTweenRefs.current[i] = tl.tweenTo(tl.duration(), {
-      duration: 0.3,
-      ease,
-      overwrite: "auto",
-    });
-  };
-
-  const handleLeave = (i: number) => {
-    const tl = tlRefs.current[i];
-    if (!tl) return;
-    activeTweenRefs.current[i]?.kill();
-    activeTweenRefs.current[i] = tl.tweenTo(0, {
-      duration: 0.2,
-      ease,
-      overwrite: "auto",
-    });
-  };
-
-  const handleLogoEnter = () => {
-    const img = logoImgRef.current;
-    if (!img) return;
-    logoTweenRef.current?.kill();
-    logoTweenRef.current = gsap.fromTo(
-      img,
-      { rotate: 0 },
-      { rotate: 360, duration: 0.5, ease: "power2.out" },
-    );
-  };
-
-  const toggleMobileMenu = () => {
-    const newState = !isMobileMenuOpen;
-    setIsMobileMenuOpen(newState);
-    const menu = mobileMenuRef.current;
-
-    if (menu) {
-      if (newState) {
-        gsap.set(menu, { visibility: "visible" });
-        gsap.to(menu, { opacity: 1, y: 0, duration: 0.3, ease });
-      } else {
-        gsap.to(menu, {
-          opacity: 0,
-          y: -20,
-          duration: 0.2,
-          ease,
-          onComplete: () => gsap.set(menu, { visibility: "hidden" }),
-        });
-      }
-    }
-  };
-
-  const isExternalLink = (href: string) =>
-    href.startsWith("http://") ||
-    href.startsWith("https://") ||
-    href.startsWith("//") ||
-    href.startsWith("mailto:") ||
-    href.startsWith("tel:") ||
-    href.startsWith("#");
-
-  const isRouterLink = (href?: string) => href && !isExternalLink(href);
-
-  const cssVars = {
-    ["--base"]:
-      "var(--card)" ,
-    ["--pill-bg"]: "var(--background)" ,
-    ["--hover-text"]:
-      "var(--primary)" ,
-    ["--pill-text"]: "var(--foreground)" ,
-    ["--nav-h"]: "48px",
-    ["--pill-pad-x"]: "20px",
-    ["--pill-gap"]: "4px",
-  } as React.CSSProperties;
-
-  const iconClass =
-    "p-2 rounded-full transition-colors duration-200 hover:bg-muted text-foreground/80 hover:text-primary";
+  const socialIconClass =
+    "flex h-8 w-8 items-center justify-center rounded-lg border border-border/70 bg-muted/40 text-muted-foreground transition-colors duration-200 hover:border-primary/50 hover:text-primary";
 
   return (
     <div
       ref={navbarWrapperRef}
-      className="fixed top-4 left-0 w-full z-50 px-4 md:px-8"
-      style={cssVars}
+      className="fixed top-3 left-0 z-50 w-full px-3 sm:top-4 sm:px-6 lg:px-8"
     >
-      {/* Navbar Container এ গ্লাস ইফেক্ট (glass) এবং বর্ডার অ্যাড করা হয়েছে */}
-      <div
-        className={`container mx-auto flex items-center justify-between glass border border-border/40 rounded-full px-6 py-2 shadow-lg backdrop-blur-md ${className}`}
+      <header
+        className={`relative mx-auto max-w-360 border border-border/80 bg-background/85 px-4 py-2.5 shadow-lg backdrop-blur-md sm:px-6 ${className}`}
       >
-        {/* LEFT SIDE: LOGO & NAME */}
-        <div className="flex items-center gap-3">
-          {isRouterLink(items?.[0]?.href) ? (
-            <Link
-              to={items[0].href}
-              aria-label="Home"
-              onMouseEnter={handleLogoEnter}
-              ref={(el) => {
-                logoRef.current = el;
-              }}
-              className="flex items-center gap-2 group no-underline"
-            >
-              <div className="rounded-full overflow-hidden  flex items-center justify-center transition-transform">
-                <img
-                  src={logo}
-                  alt={logoAlt}
-                  ref={logoImgRef}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <span className="font-bold text-lg tracking-tight text-foreground group-hover:text-primary neon-text-glow transition-colors">
-                Sharafat
-              </span>
-            </Link>
-          ) : (
-            <a
-              href={items?.[0]?.href || "#"}
-              aria-label="Home"
-              onMouseEnter={handleLogoEnter}
-              ref={(el) => {
-                logoRef.current = el as HTMLElement;
-              }}
-              className="flex items-center gap-2 group no-underline"
-            >
-              <div className="w-9 h-9 rounded-full overflow-hidden border border-border bg-muted flex items-center justify-center transition-transform group-hover:scale-105">
-                <img
-                  src={logo}
-                  alt={logoAlt}
-                  ref={logoImgRef}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <span className="font-bold text-lg tracking-tight text-foreground group-hover:text-primary transition-colors">
-                Sharafat
-              </span>
-            </a>
-          )}
-        </div>
+        {/* Subtle Corner HUD Accents */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-px -left-px h-3 w-3 border-t-2 border-l-2 border-primary"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-px -bottom-px h-3 w-3 border-r-2 border-b-2 border-primary"
+        />
 
-        {/* CENTER SIDE: NAV ITEMS (DESKTOP) */}
-        <div
-          ref={navItemsRef}
-          className="relative items-center rounded-full hidden md:flex border border-border/30 shadow-inner"
-          style={{ height: "var(--nav-h)", background: "var(--background)" }}
-        >
-          <ul
-            role="menubar"
-            className="list-none flex items-center m-0 p-1 h-full"
-            style={{ gap: "var(--pill-gap)" }}
+        <div className="flex items-center justify-between gap-4">
+          {/* LEFT: Brand */}
+          <Link
+            to={items?.[0]?.href || "/"}
+            aria-label="Home"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="group flex items-center gap-2.5 no-underline"
           >
-            {items.map((item, i) => {
-              const isActive = activeHref === item.href;
-              const pillStyle: React.CSSProperties = {
-                background: "var(--pill-bg)",
-                color: isActive ? "var(--primary)" : "var(--pill-text)",
-                paddingLeft: "var(--pill-pad-x)",
-                paddingRight: "var(--pill-pad-x)",
-              };
+            <div className="h-8 w-8 shrink-0 overflow-hidden rounded-lg border border-primary/35 bg-muted/60 p-0.5 transition-colors group-hover:border-primary">
+              <img
+                src={logo}
+                alt={logoAlt}
+                className="h-full w-full rounded-md object-cover"
+              />
+            </div>
+            <div className="flex items-baseline gap-2">
+              <span className="text-sm font-bold tracking-[0.14em] text-foreground uppercase transition-colors group-hover:text-primary sm:text-base">
+                Sharafat
+              </span>
+            </div>
+          </Link>
 
-              const PillContent = (
+          {/* CENTER: Desktop Navigation */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden items-center gap-1 md:flex lg:gap-2"
+          >
+            {items.map((item, index) => {
+              const isActive =
+                activeHref === item.href ||
+                (item.href === "/" && currentLocation === "/") ||
+                (item.href !== "/" && currentLocation === item.href);
+
+              const linkContent = (
                 <>
-                  <span
-                    className="hover-circle absolute left-1/2 bottom-0 rounded-full z-1 block pointer-events-none"
-                    style={{
-                      background: "var(--base)",
-                      willChange: "transform",
-                    }}
-                    aria-hidden="true"
-                    ref={(el) => {
-                      circleRefs.current[i] = el;
-                    }}
-                  />
-                  <span className="label-stack relative inline-block leading-none z-2">
-                    <span
-                      className="pill-label relative z-2 inline-block leading-none"
-                      style={{ willChange: "transform" }}
-                    >
-                      {item.label}
-                    </span>
-                    <span
-                      className="pill-label-hover absolute left-0 top-0 z-3 inline-block font-semibold"
-                      style={{
-                        color: "var(--hover-text)",
-                        // geometryChange: "transform",
-                        willChange: "transform, opacity",
-                      }}
-                      aria-hidden="true"
-                    >
-                      {item.label}
-                    </span>
+                  <span className="font-mono text-[10px] text-primary/80">
+                    {String(index + 1).padStart(2, "0")}
                   </span>
+                  <span>{item.label}</span>
                   {isActive && (
-                    <span className="absolute left-1/2 bottom-1.5 -translate-x-1/2 w-1 h-1 rounded-full bg-primary z-4 shadow-[0_0_8px_var(--color-primary)]" />
+                    <motion.span
+                      layoutId="navbar-active-indicator"
+                      aria-hidden="true"
+                      transition={{
+                        type: "spring",
+                        stiffness: 380,
+                        damping: 32,
+                      }}
+                      className="absolute right-2 bottom-0 left-2 h-0.5 bg-primary"
+                    />
                   )}
                 </>
               );
 
-              const basePillClasses =
-                "relative overflow-hidden inline-flex items-center justify-center h-full no-underline rounded-full box-border font-medium text-xs uppercase tracking-wider whitespace-nowrap cursor-pointer transition-colors duration-200";
+              const linkClass = `relative inline-flex items-center gap-1.5 px-3 py-2 font-mono text-xs font-medium uppercase tracking-wider transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
+                isActive
+                  ? "text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`;
 
-              return (
-                <li key={item.href} role="none" className="flex h-full">
-                  {isRouterLink(item.href) ? (
+              return isRouterLink(item.href) ? (
+                <Link
+                  key={item.href}
+                  to={item.href}
+                  aria-label={item.ariaLabel || item.label}
+                  className={linkClass}
+                >
+                  {linkContent}
+                </Link>
+              ) : (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  aria-label={item.ariaLabel || item.label}
+                  className={linkClass}
+                >
+                  {linkContent}
+                </a>
+              );
+            })}
+          </nav>
+
+          {/* RIGHT: Socials, Theme Toggle & Mobile Menu Button */}
+          <div className="flex items-center gap-2">
+            <div className="hidden items-center gap-1.5 sm:flex">
+              <a
+                href={githubUrl}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="GitHub"
+                className={socialIconClass}
+              >
+                <SiRefinedgithub className="h-4 w-4" aria-hidden="true" />
+              </a>
+              <a
+                href={linkedinUrl}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="LinkedIn"
+                className={socialIconClass}
+              >
+                <PiLinkedinLogoBold className="h-4 w-4" aria-hidden="true" />
+              </a>
+              <a href={mailTo} aria-label="Email" className={socialIconClass}>
+                <Mail className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </div>
+
+            <div className="hidden h-5 w-px bg-border sm:block" />
+
+            <ModeToggle />
+
+            <button
+              type="button"
+              onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+              aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={isMobileMenuOpen}
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-muted/40 text-foreground transition-colors hover:border-primary/50 hover:text-primary md:hidden"
+            >
+              {isMobileMenuOpen ? (
+                <X className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Menu className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* MOBILE DRAWER */}
+        <AnimatePresence>
+          {isMobileMenuOpen && (
+            <motion.div
+              initial={
+                prefersReducedMotion
+                  ? { opacity: 1 }
+                  : { opacity: 0, height: 0 }
+              }
+              animate={{ opacity: 1, height: "auto" }}
+              exit={
+                prefersReducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, height: 0 }
+              }
+              transition={{ duration: 0.22, ease: "easeOut" }}
+              className="overflow-hidden md:hidden"
+            >
+              <nav
+                aria-label="Mobile navigation"
+                className="mt-3 flex flex-col divide-y divide-border/60 border-t border-border/70 pt-2"
+              >
+                {items.map((item, index) => {
+                  const itemClass =
+                    "flex items-center justify-between py-3 font-mono text-xs font-medium uppercase tracking-wider text-muted-foreground transition-colors hover:text-primary";
+
+                  return isRouterLink(item.href) ? (
                     <Link
-                      role="menuitem"
+                      key={item.href}
                       to={item.href}
-                      className={basePillClasses}
-                      style={pillStyle}
-                      aria-label={item.ariaLabel || item.label}
-                      onMouseEnter={() => handleEnter(i)}
-                      onMouseLeave={() => handleLeave(i)}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className={itemClass}
                     >
-                      {PillContent}
+                      <span>{item.label}</span>
+                      <span className="text-[10px] text-primary">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
                     </Link>
                   ) : (
                     <a
-                      role="menuitem"
+                      key={item.href}
                       href={item.href}
-                      className={basePillClasses}
-                      style={pillStyle}
-                      aria-label={item.ariaLabel || item.label}
-                      onMouseEnter={() => handleEnter(i)}
-                      onMouseLeave={() => handleLeave(i)}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className={itemClass}
                     >
-                      {PillContent}
+                      <span>{item.label}</span>
+                      <span className="text-[10px] text-primary">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
                     </a>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+                  );
+                })}
+              </nav>
 
-        {/* RIGHT SIDE: UTILITIES & SOCIALS */}
-        <div className="hidden md:flex items-center gap-1">
-          <a
-            href={githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={iconClass}
-            aria-label="GitHub"
-          >
-            <SiRefinedgithub size={18} />
-          </a>
-          <a
-            href={linkedinUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={iconClass}
-            aria-label="LinkedIn"
-          >
-            <PiLinkedinLogoBold size={18} />
-          </a>
-          <a href={mailTo} className={iconClass} aria-label="Email">
-            <Mail size={18} />
-          </a>
-          <div className="h-4 w-px bg-border/60 mx-2" />
-          <ModeToggle />
-        </div>
-
-        {/* MOBILE HAMBURGER BUTTON */}
-        <div className="flex items-center gap-2 md:hidden">
-          <ModeToggle />
-          <button
-            onClick={toggleMobileMenu}
-            aria-label="Toggle menu"
-            aria-expanded={isMobileMenuOpen}
-            className="p-2 rounded-full hover:bg-muted text-foreground transition-colors"
-          >
-            {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
-        </div>
-      </div>
-
-      {/* MOBILE MENU DROP DOWN */}
-      <div
-        ref={mobileMenuRef}
-        className="md:hidden absolute top-full left-4 right-4 mt-2 bg-background/95 backdrop-blur-lg border border-border/50 rounded-2xl p-4 shadow-xl origin-top"
-      >
-        <ul className="list-none m-0 p-0 flex flex-col gap-1">
-          {items.map((item) => {
-            const isActive = activeHref === item.href;
-            return (
-              <li key={item.href}>
-                {isRouterLink(item.href) ? (
-                  <Link
-                    to={item.href}
-                    className={`block py-2.5 px-4 text-sm font-medium rounded-xl hover:bg-muted transition-all ${isActive ? "text-primary bg-primary/5 font-semibold" : "text-foreground/80"}`}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                  >
-                    {item.label}
-                  </Link>
-                ) : (
+              <div className="flex items-center justify-between border-t border-border/70 pt-3 pb-1 sm:hidden">
+                <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                  Connect
+                </span>
+                <div className="flex items-center gap-2">
                   <a
-                    href={item.href}
-                    className={`block py-2.5 px-4 text-sm font-medium rounded-xl hover:bg-muted transition-all ${isActive ? "text-primary bg-primary/5 font-semibold" : "text-foreground/80"}`}
-                    onClick={() => setIsMobileMenuOpen(false)}
+                    href={githubUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="GitHub"
+                    className={socialIconClass}
                   >
-                    {item.label}
+                    <SiRefinedgithub className="h-4 w-4" aria-hidden="true" />
                   </a>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-        <div className="border-t border-border/50 mt-3 pt-3 flex justify-center gap-6">
-          <a
-            href={githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-foreground/70 hover:text-primary transition-colors"
-          >
-            <SiRefinedgithub size={18} />
-          </a>
-          <a
-            href={linkedinUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-foreground/70 hover:text-primary transition-colors"
-          >
-            <PiLinkedinLogoBold size={18} />
-          </a>
-          <a
-            href={mailTo}
-            className="text-foreground/70 hover:text-primary transition-colors"
-          >
-            <Mail size={18} />
-          </a>
-        </div>
-      </div>
+                  <a
+                    href={linkedinUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="LinkedIn"
+                    className={socialIconClass}
+                  >
+                    <PiLinkedinLogoBold
+                      className="h-4 w-4"
+                      aria-hidden="true"
+                    />
+                  </a>
+                  <a
+                    href={mailTo}
+                    aria-label="Email"
+                    className={socialIconClass}
+                  >
+                    <Mail className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </header>
     </div>
   );
 };

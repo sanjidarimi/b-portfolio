@@ -1,6 +1,6 @@
 // src/pages/Home.tsx
 import { AboutSection } from "../components/about-section/AboutSection";
-import { ContactSection } from "../components/ContactSection";
+import { ContactSection } from "../components/contact-section";
 import { HeroSection } from "../components/hero-section";
 import { ProjectSection } from "../components/project-section";
 import { ServiceSection } from "../components/service-section";
